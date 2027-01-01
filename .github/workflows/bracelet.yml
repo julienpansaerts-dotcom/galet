@@ -1,0 +1,38 @@
+name: Bracelet
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  programme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tester la logique
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror bracelet/tests/logique_test.cpp -o /tmp/t
+          /tmp/t
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compiler pour la carte XIAO nRF52840
+        env:
+          ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json
+        run: |
+          pipx install adafruit-nrfutil
+          arduino-cli core update-index
+          arduino-cli core install Seeeduino:nrf52
+          arduino-cli compile --fqbn Seeeduino:nrf52:xiaonRF52840 --output-dir sortie bracelet/galet
+      - name: Créer le fichier à glisser sur la carte
+        run: |
+          conv=$(find ~/.arduino15/packages/Seeeduino -name uf2conv.py | head -1)
+          python3 "$conv" -f 0xADA52840 -c -o sortie/galet.uf2 sortie/galet.ino.hex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: galet-uf2
+          path: sortie/galet.uf2
+          if-no-files-found: error
