@@ -4,3 +4,7 @@ sortie/
 *.p12
 *.mobileprovision
 .env
+Galet.xcodeproj/
+App/Info.plist
+App/Galet.entitlements
+build/
