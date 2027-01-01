@@ -12,7 +12,7 @@ private struct Feuille<Contenu: View>: View {
                 .navigationTitle(titre).navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fermer") { fermer() } } }
         }
-        .foregroundStyle(Couleurs.clair)
+        .tint(Couleurs.or)
     }
 }
 
@@ -29,7 +29,7 @@ struct ChoixBoule: View {
                 ForEach(galet.proches) { p in
                     Button { galet.attribuer(p, boule: boule); fermer() } label: {
                         HStack {
-                            Text(p.nom)
+                            Text(p.nom).foregroundStyle(Couleurs.clair)
                             Spacer()
                             if let b = galet.boule(de: p) {
                                 if b == boule { Image(systemName: "checkmark") } else { Text("boule \(b)").foregroundStyle(Couleurs.doux) }

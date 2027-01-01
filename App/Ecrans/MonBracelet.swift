@@ -190,7 +190,7 @@ private struct BouleVivante: View {
             .overlay(alignment: .top) {
                 Text(proche?.nom ?? "Boule \(boule)").font(.footnote.weight(.medium)).lineLimit(1)
                     .foregroundStyle(proche == nil ? Couleurs.doux : Couleurs.clair)
-                    .frame(width: diametre * 1.3).offset(y: -24)
+                    .frame(width: diametre * 1.3).offset(y: vivante ? -36 : -24)
             }
             .contentShape(.circle)
             .gesture(DragGesture(minimumDistance: 0).onChanged { _ in appuyer() }.onEnded { _ in lacher() })

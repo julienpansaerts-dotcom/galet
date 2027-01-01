@@ -71,7 +71,7 @@ jobs:
             xcrun simctl io "$IPHONE" screenshot "captures/$nom.png"
           }
           photo bracelet -demo
-          photo accueil -demo -accueil
+          photo accueil -demo -accueil -prenom Julien
           for e in parole choix invitation reglages; do photo "$e" -demo -ecran "$e"; done
       - uses: actions/upload-artifact@v4
         if: always()

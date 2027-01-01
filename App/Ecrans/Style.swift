@@ -61,14 +61,20 @@ struct Plein: ButtonStyle {
     @Environment(\.isEnabled) private var actif
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.headline).foregroundStyle(Couleurs.encre)
+        configuration.label.font(.headline).foregroundStyle(actif ? Couleurs.encre : Couleurs.doux)
             .frame(maxWidth: .infinity, minHeight: 54)
             .background {
-                Image("Marbre").resizable().scaledToFill().overlay(.white.opacity(0.35))
+                if actif {   // un voile clair au centre, pour que le texte reste net sur les veines
+                    Image("Marbre").resizable().scaledToFill().overlay {
+                        LinearGradient(stops: [.init(color: .white.opacity(0.1), location: 0), .init(color: .white.opacity(0.9), location: 0.3),
+                                               .init(color: .white.opacity(0.9), location: 0.7), .init(color: .white.opacity(0.1), location: 1)],
+                                       startPoint: .leading, endPoint: .trailing)
+                    }
+                }
             }
             .clipShape(.rect(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).stroke(Couleurs.metal, lineWidth: 1.5) }
-            .opacity(actif ? (configuration.isPressed ? 0.75 : 1) : 0.45)
+            .overlay { RoundedRectangle(cornerRadius: 12).stroke(Couleurs.metal, lineWidth: 1.5).opacity(actif ? 1 : 0.5) }
+            .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(.rect)
     }
 }

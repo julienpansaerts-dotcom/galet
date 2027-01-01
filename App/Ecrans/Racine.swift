@@ -20,7 +20,7 @@ struct Racine: View {
 
 struct Accueil: View {
     @Environment(Appareil.self) private var appareil
-    @State private var nom = ""
+    @State private var nom = UserDefaults.standard.string(forKey: "prenom") ?? ""
     @State private var occupe = false
     private var propre: String { nom.trimmingCharacters(in: .whitespaces) }
 
