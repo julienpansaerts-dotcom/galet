@@ -17,13 +17,14 @@ Projet indépendant : sa propre app, son propre serveur, ses propres comptes.
 | Partie | État |
 |---|---|
 | Programme du bracelet | écrit, logique testée, compilé ; pas encore essayé sur une vraie carte |
-| App iPhone | à écrire |
-| Serveur | à écrire |
+| App iPhone | première version ; à essayer sur de vrais iPhone |
+| Serveur | écrit et testé ; à déployer |
 | Coque et boules à imprimer | à dessiner d'après les mesures des écouteurs |
 
 ## Documents
 
 - [Monter le banc d'essai](docs/BANC-DESSAI.md)
+- [Publier l'app et le serveur](docs/PUBLIER.md)
 - [Messages entre le bracelet et l'iPhone](docs/PROTOCOLE.md)
 
 ## Tester la logique du bracelet

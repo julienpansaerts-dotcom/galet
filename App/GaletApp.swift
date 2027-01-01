@@ -60,15 +60,8 @@ final class Appareil {
         lien?.noter = { [weak galet] in galet?.noter($0) }
         canal?.noter = { [weak galet] in galet?.noter($0) }
         galet.gagnerDuTemps = {
-            let app = UIApplication.shared
-            var tache = UIBackgroundTaskIdentifier.invalid
-            let finir = {
-                guard tache != .invalid else { return }
-                app.endBackgroundTask(tache)
-                tache = .invalid
-            }
-            tache = app.beginBackgroundTask(expirationHandler: finir)
-            return finir
+            let sursis = Sursis()
+            return { sursis.finir() }
         }
         galet.quandManque = { proche in
             guard UIApplication.shared.applicationState != .active else { return }
@@ -131,5 +124,20 @@ final class Appareil {
             if let code = await autre.inviter() { _ = await galet.relier(code: code) }
             if let p = galet.proches.last { galet.attribuer(p, boule: i == 0 ? 3 : 1) }
         }
+    }
+}
+
+/// Un peu de temps accordé par iOS pour finir un envoi, app fermée.
+@MainActor private final class Sursis {
+    private var tache = UIBackgroundTaskIdentifier.invalid
+
+    init() {
+        tache = UIApplication.shared.beginBackgroundTask { [weak self] in self?.finir() }
+    }
+
+    func finir() {
+        guard tache != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(tache)
+        tache = .invalid
     }
 }

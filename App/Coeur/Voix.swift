@@ -60,8 +60,15 @@ enum Voix {
         guard o.count >= 5 else { return nil }
         let n = Int(o[0]) | Int(o[1]) << 8
         guard o[4] <= 88, o.count == 5 + (n + 1) / 2 else { return nil }
-        var p = Predicteur(valeur: Int(Int16(bitPattern: UInt16(o[2]) | UInt16(o[3]) << 8)), index: Int(o[4]))
-        return (0..<n).map { i in p.avancer(Int(i.isMultiple(of: 2) ? o[5 + i / 2] & 15 : o[5 + i / 2] >> 4)) }
+        let depart = Int16(bitPattern: UInt16(o[2]) | UInt16(o[3]) << 8)
+        var p = Predicteur(valeur: Int(depart), index: Int(o[4]))
+        var son: [Int16] = []
+        son.reserveCapacity(n)
+        for i in 0..<n {
+            let octet = Int(o[5 + i / 2])
+            son.append(p.avancer(i.isMultiple(of: 2) ? octet & 15 : octet >> 4))
+        }
+        return son
     }
 }
 
