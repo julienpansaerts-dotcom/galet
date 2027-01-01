@@ -1,0 +1,84 @@
+name: App et serveur
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  serveur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+      - run: scripts/tester-serveur.sh
+        env:
+          DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
+
+  app:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Choisir Xcode et générer le projet
+        run: |
+          bash .github/scripts/choisir-xcode.sh
+          brew install --quiet xcodegen
+          xcodegen generate
+      - name: Compiler et tester
+        run: |
+          id=$(xcrun simctl list devices available | grep -m1 -E "^ +iPhone" | grep -oE "[0-9A-F-]{36}")
+          echo "IPHONE=$id" >> "$GITHUB_ENV"
+          xcodebuild test -project Galet.xcodeproj -scheme Galet -destination "id=$id" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO > tests.log 2>&1 && ok=1 || ok=0
+          grep -E "error:|warning: |Test Case .*(passed|failed)|\*\* TEST" tests.log | sort -u | head -100
+          [ $ok = 1 ]
+      # Le simulateur n'a pas de talkie ; on vérifie au moins que le code pour un vrai iPhone compile.
+      - name: Compiler pour un vrai iPhone
+        run: |
+          xcodebuild build -project Galet.xcodeproj -scheme Galet -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO > release.log 2>&1 && ok=1 || ok=0
+          grep -E "error:|\*\* BUILD" release.log | sort -u | head -40
+          [ $ok = 1 ]
+      - name: Captures d'écran
+        continue-on-error: true
+        run: |
+          mkdir -p captures
+          xcrun simctl boot "$IPHONE" 2>/dev/null || true
+          xcrun simctl bootstatus "$IPHONE" -b >/dev/null
+          xcrun simctl install "$IPHONE" build/Build/Products/Debug-iphonesimulator/Galet.app
+          photo() { # nom, arguments
+            nom=$1; shift
+            xcrun simctl terminate "$IPHONE" com.julienpansaerts.galet 2>/dev/null || true
+            xcrun simctl launch "$IPHONE" com.julienpansaerts.galet "$@"
+            sleep 6
+            xcrun simctl io "$IPHONE" screenshot "captures/$nom.png"
+          }
+          photo bracelet -demo
+          photo accueil -demo -accueil -prenom Julien
+          for e in parole choix invitation reglages; do photo "$e" -demo -ecran "$e"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-et-journaux
+          path: |
+            captures/
+            tests.log
+            release.log
+          if-no-files-found: ignore

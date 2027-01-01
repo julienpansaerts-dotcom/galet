@@ -1,0 +1,5 @@
+project_id = "galet"
+
+# L'app s'identifie avec son propre secret (en-tête x-galet), pas avec un compte Supabase.
+[functions.galet]
+verify_jwt = false
