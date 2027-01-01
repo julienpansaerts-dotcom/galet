@@ -27,16 +27,16 @@ struct Accueil: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Spacer()
-            HStack(spacing: 6) { ForEach(1...3, id: \.self) { Perle(boule: $0, diametre: 64) } }
+            HStack(spacing: 8) { ForEach(1...3, id: \.self) { Marbre(boule: $0, diametre: 68) } }
                 .padding(.bottom, 12)
             Text("Galet").font(.system(size: 46, weight: .medium, design: .serif))
             Text("Une boule, une personne. Maintiens-la et parle : son bracelet vibre jusqu'à ce qu'elle mette son écouteur.")
                 .font(.title3).foregroundStyle(Couleurs.doux)
             Spacer()
-            TextField("Ton prénom", text: $nom)
+            TextField("Ton prénom", text: $nom, prompt: Text("Ton prénom").foregroundStyle(Couleurs.doux))
                 .textContentType(.givenName).submitLabel(.go).onSubmit(continuer)
                 .padding(.horizontal, 16).frame(minHeight: 52)
-                .background(Couleurs.fonce, in: .rect(cornerRadius: 12))
+                .background(Couleurs.carte, in: .rect(cornerRadius: 12))
             Button("Commencer", action: continuer).buttonStyle(Plein()).disabled(propre.isEmpty || occupe)
         }
         .padding(24)

@@ -67,11 +67,12 @@ jobs:
             nom=$1; shift
             xcrun simctl terminate "$IPHONE" com.julienpansaerts.galet 2>/dev/null || true
             xcrun simctl launch "$IPHONE" com.julienpansaerts.galet "$@"
-            sleep 8
+            sleep 6
             xcrun simctl io "$IPHONE" screenshot "captures/$nom.png"
           }
           photo bracelet -demo
           photo accueil -demo -accueil
+          for e in parole choix invitation reglages; do photo "$e" -demo -ecran "$e"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

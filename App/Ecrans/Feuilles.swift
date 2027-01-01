@@ -7,7 +7,7 @@ private struct Feuille<Contenu: View>: View {
 
     var body: some View {
         NavigationStack {
-            Form { contenu.listRowBackground(Couleurs.fonce) }
+            Form { contenu.listRowBackground(Couleurs.carte) }
                 .scrollContentBackground(.hidden).background(Couleurs.fond)
                 .navigationTitle(titre).navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fermer") { fermer() } } }

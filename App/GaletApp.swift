@@ -13,7 +13,7 @@ struct GaletApp: App {
             Racine()
                 .environment(Appareil.partage)
                 .preferredColorScheme(.dark)
-                .tint(Couleurs.turquoise)
+                .tint(Couleurs.or)
         }
         .onChange(of: phase, initial: true) { _, p in
             if p == .active { Appareil.partage.auPremierPlan() }

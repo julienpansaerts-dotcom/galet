@@ -40,13 +40,27 @@ struct MonBracelet: View {
         .sheet(item: $choix) { ChoixBoule(boule: $0.id, inviter: { choix = nil; invite = true }) }
         .sheet(isPresented: $invite) { Invitation() }
         .sheet(isPresented: $reglages) { Reglages() }
+        .task { await montrerPourCapture() }
+    }
+
+    /// Pour les captures d'écran : « -demo -ecran reglages » ouvre directement cet écran.
+    private func montrerPourCapture() async {
+        guard appareil.enDemo, let ecran = UserDefaults.standard.string(forKey: "ecran") else { return }
+        try? await Task.sleep(for: .seconds(1))
+        switch ecran {
+        case "choix": choix = Boule(id: 2)
+        case "invitation": invite = true
+        case "reglages": reglages = true
+        case "parole": if let p = galet.proche(boule: 3) { galet.parler(a: p) }
+        default: break
+        }
     }
 
     private var etat: some View {
         Button { reglages = true } label: {
             Label(appareil.nomEtatBracelet, systemImage: appareil.braceletRelie ? "checkmark.circle.fill" : "circle.dotted")
                 .font(.subheadline.weight(.medium))
-                .foregroundStyle(appareil.braceletRelie ? Couleurs.turquoise : Couleurs.doux)
+                .foregroundStyle(appareil.braceletRelie ? Couleurs.or : Couleurs.doux)
                 .frame(minHeight: 44)
         }
     }
@@ -81,7 +95,7 @@ struct MonBracelet: View {
             Text(galet.attente.count == 1 ? "1 message de \(noms)" : "\(galet.attente.count) messages de \(noms)").font(.headline)
             Button("Écouter maintenant") { galet.ecouterAttente() }.buttonStyle(Plein()).disabled(!appareil.talkieActif)
         }
-        .padding(16).background(Couleurs.fonce, in: .rect(cornerRadius: 16))
+        .padding(16).background(Couleurs.carte, in: .rect(cornerRadius: 16))
     }
 
     private var activation: some View {
@@ -92,7 +106,7 @@ struct MonBracelet: View {
             if let erreur = appareil.canal?.erreur { Text(erreur).font(.subheadline).foregroundStyle(Couleurs.or) }
             Button("Activer") { appareil.activerTalkie() }.buttonStyle(Plein())
         }
-        .padding(16).background(Couleurs.fonce, in: .rect(cornerRadius: 16))
+        .padding(16).background(Couleurs.carte, in: .rect(cornerRadius: 16))
     }
 }
 
@@ -117,8 +131,8 @@ private struct Dessin: View {
                 .position(x: centre, y: centre)
             ForEach(0..<parCote, id: \.self) { i in
                 let a = debut + (fin - debut) * (Double(i) + 0.5) / Double(parCote)
-                Perle(boule: nil, diametre: petite).position(point(a))
-                Perle(boule: nil, diametre: petite).position(point(-a))
+                Onyx(diametre: petite).position(point(a))
+                Onyx(diametre: petite).position(point(-a))
             }
             Logement(sorti: galet.bracelet.ecouteurSorti).frame(width: cote * 0.25, height: cote * 0.25).position(point(0))
             ForEach(1...n, id: \.self) { b in
@@ -129,15 +143,22 @@ private struct Dessin: View {
     }
 }
 
+/// Le logement doré ; l'écouteur sans tige y est posé, ou non.
 private struct Logement: View {
     var sorti: Bool
+
     var body: some View {
-        ZStack {
-            Circle().fill(LinearGradient(colors: [Color(red: 0.98, green: 0.85, blue: 0.55), Color(red: 0.62, green: 0.40, blue: 0.12)],
-                                         startPoint: .topLeading, endPoint: .bottomTrailing))
-            Circle().fill(sorti ? Couleurs.fonce : Color(white: 0.10)).padding(6)
-            if !sorti {
-                Image(systemName: "earbud.right").resizable().scaledToFit().padding(24).foregroundStyle(.white.opacity(0.85))
+        GeometryReader { cadre in
+            let d = cadre.size.width
+            ZStack {
+                Circle().fill(Couleurs.metal)
+                Circle().fill(Couleurs.fond).padding(d * 0.07)
+                if sorti {
+                    HStack(spacing: d * 0.1) { ForEach(0..<2, id: \.self) { _ in Circle().fill(Couleurs.metal).frame(width: d * 0.07) } }
+                } else {
+                    Onyx(diametre: d * 0.76)
+                    Capsule().fill(Couleurs.metal).frame(width: d * 0.16, height: d * 0.035).offset(y: d * 0.2)
+                }
             }
         }
         .accessibilityElement().accessibilityLabel(sorti ? "Écouteur sorti" : "Écouteur rangé")
@@ -155,14 +176,14 @@ private struct BouleVivante: View {
     var body: some View {
         let galet = appareil.galet, proche = galet.proche(boule: boule)
         let vivante = proche != nil && galet.activite.proche == proche
-        Perle(boule: boule, diametre: diametre)
+        Marbre(boule: boule, diametre: diametre)
             .overlay {
                 Text(proche.map { String($0.nom.prefix(1)) } ?? "+")
                     .font(.system(size: diametre * 0.42, weight: .semibold, design: .serif))
-                    .foregroundStyle(.white).shadow(color: .black.opacity(0.55), radius: 3)
+                    .foregroundStyle(Couleurs.encre).shadow(color: .white.opacity(0.9), radius: 3)
             }
             .overlay {
-                Circle().stroke(Couleurs.clair, lineWidth: 4).padding(-5).opacity(vivante ? 1 : 0)
+                Circle().stroke(Couleurs.or, lineWidth: 3).padding(-5).opacity(vivante ? 1 : 0)
             }
             .scaleEffect(vivante ? 1.1 : 1)
             .animation(.snappy(duration: 0.2), value: vivante)
