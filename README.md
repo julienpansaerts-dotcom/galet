@@ -10,7 +10,7 @@ boule 3 ──Bluetooth──> mon iPhone ──internet──> son iPhone ─�
 ```
 
 L'écouteur est un modèle du commerce, relié à l'iPhone. Le bracelet ne transporte jamais le son.
-Projet indépendant : il ne partage ni code, ni serveur, ni compte avec une autre app.
+Projet indépendant : sa propre app, son propre serveur, ses propres comptes.
 
 ## Où on en est
 
