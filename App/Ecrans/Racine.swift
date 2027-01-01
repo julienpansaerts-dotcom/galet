@@ -7,9 +7,8 @@ struct Racine: View {
         @Bindable var galet = appareil.galet
         ZStack {
             Couleurs.fond.ignoresSafeArea()
-            if galet.compte == nil { Accueil() } else { MonBracelet() }
+            if galet.compte == nil { Accueil().foregroundStyle(Couleurs.clair) } else { MonBracelet() }
         }
-        .foregroundStyle(Couleurs.clair)
         .alert("Galet", isPresented: Binding(get: { galet.avis != nil }, set: { if !$0 { galet.avis = nil } })) {
             Button("D'accord") {}
         } message: {

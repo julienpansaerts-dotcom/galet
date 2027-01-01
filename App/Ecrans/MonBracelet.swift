@@ -37,6 +37,7 @@ struct MonBracelet: View {
             }
             .toolbarBackground(.hidden, for: .navigationBar)
         }
+        .foregroundStyle(Couleurs.clair)   // avant les feuilles, pour que leurs actions restent dorées ou rouges
         .sheet(item: $choix) { ChoixBoule(boule: $0.id, inviter: { choix = nil; invite = true }) }
         .sheet(isPresented: $invite) { Invitation() }
         .sheet(isPresented: $reglages) { Reglages() }
